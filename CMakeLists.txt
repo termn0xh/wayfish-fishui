@@ -19,8 +19,12 @@ option(COMPONENT_STORE "Build store component" OFF)
 option(COMPONENT_TAGGING "Build tagging component" ON)
 option(COMPONENT_SYNCING "Build syncing component" ON)
 
-find_package(ECM 5.45.0 NO_MODULE)
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${ECM_MODULE_PATH} ${ECM_KDE_MODULE_DIR})
+find_package(ECM NO_MODULE QUIET)
+if (ECM_MODULE_PATH)
+    list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${ECM_KDE_MODULE_DIR})
+else ()
+    list(APPEND CMAKE_MODULE_PATH /usr/share/ECM/modules /usr/share/ECM/kde-modules)
+endif ()
 
 set(QT Core Widgets Quick QuickControls2 DBus)
 if (UNIX)
@@ -46,10 +50,13 @@ if (NOT QT_QMAKE_EXECUTABLE)
     message(FATAL_ERROR "qmake is not found.")
 endif ()
 
-execute_process(COMMAND ${QT_QMAKE_EXECUTABLE} -query QT_INSTALL_QML
-        OUTPUT_VARIABLE INSTALL_QMLDIR
-        OUTPUT_STRIP_TRAILING_WHITESPACE
-        )
+set(INSTALL_QMLDIR "" CACHE STRING "QML install dir")
+if (NOT INSTALL_QMLDIR)
+    execute_process(COMMAND ${QT_QMAKE_EXECUTABLE} -query QT_INSTALL_QML
+            OUTPUT_VARIABLE INSTALL_QMLDIR
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+            )
+endif ()
 if (INSTALL_QMLDIR)
     message(STATUS "qml directory:" "${INSTALL_QMLDIR}")
 else ()
